@@ -1,3 +1,5 @@
+import { toWhatsappNumber } from './phone';
+
 const DAY = 24 * 60 * 60 * 1000;
 
 const HOURS = Array.from({ length: 15 }, (_, i) => i + 7);
@@ -121,10 +123,15 @@ export function getRecentSales(sales, products, customers, now = new Date(), lim
     .slice(0, limit);
 }
 
-export function whatsappLink(phone) {
-  const digits = (phone || '').replace(/\D/g, '');
-  if (!digits) return null;
-  return `https://wa.me/${digits.startsWith('0') ? `254${digits.slice(1)}` : digits}`;
+export function whatsappLink(phone, text) {
+  const number = toWhatsappNumber(phone);
+  if (!number) return null;
+  return `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+}
+
+export function deniReminder(name, shopName, amount) {
+  const first = (name || '').trim().split(/\s+/)[0] || 'there';
+  return `Habari ${first}, a friendly reminder from ${shopName || 'our shop'}: you owe ${formatKES(amount)}. Asante!`;
 }
 
 export function initials(name) {

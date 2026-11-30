@@ -14,6 +14,7 @@ import RecentTransactions from '../components/dashboard/RecentTransactions';
 import LowStockWatchlist from '../components/dashboard/LowStockWatchlist';
 import ProductsPage from './ProductsPage';
 import SellPage from './SellPage';
+import CustomersPage from './CustomersPage';
 import { Skeleton } from '../components/dashboard/ui';
 
 function LoadingBlocks() {
@@ -48,7 +49,7 @@ function DashboardView({ data, error, loading, reload }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
-  const TAB_PATHS = { dashboard: '/', pos: '/sell', inventory: '/products' };
+  const TAB_PATHS = { dashboard: '/', pos: '/sell', deni: '/customers', inventory: '/products' };
   const activeTab = Object.keys(TAB_PATHS).find(id => TAB_PATHS[id] === pathname) || null;
   const selectTab = id => navigate(TAB_PATHS[id] || '/');
 
@@ -125,7 +126,7 @@ function DashboardView({ data, error, loading, reload }) {
                     <div className="lg:col-span-2">
                       <HourlySalesChart sales={data.sales} products={data.products} />
                     </div>
-                    <DeniLedger customers={data.customers} />
+                    <DeniLedger customers={data.customers} shopName={shopName} />
                   </div>
 
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -145,6 +146,17 @@ function DashboardView({ data, error, loading, reload }) {
 
           {activeTab === 'pos' && (
             <SellPage data={data} error={error} loading={loading} onChanged={reload} />
+          )}
+
+          {activeTab === 'deni' && (
+            <CustomersPage
+              data={data}
+              error={error}
+              loading={loading}
+              shopId={data?.shopId}
+              shopName={shopName}
+              onChanged={reload}
+            />
           )}
 
           {activeTab === 'inventory' && (

@@ -1,8 +1,8 @@
 import { MessageCircle } from 'lucide-react';
-import { formatKES, getDeniSummary, whatsappLink } from '../../lib/dashboardStats';
+import { deniReminder, formatKES, getDeniSummary, whatsappLink } from '../../lib/dashboardStats';
 import { Card, CardEmpty, Soon } from './ui';
 
-export default function DeniLedger({ customers }) {
+export default function DeniLedger({ customers, shopName }) {
   const { debtors, total, count } = getDeniSummary(customers);
 
   return (
@@ -21,7 +21,7 @@ export default function DeniLedger({ customers }) {
       ) : (
         <ul className="p-4 space-y-3">
           {debtors.map(c => {
-            const wa = whatsappLink(c.phone);
+            const wa = whatsappLink(c.phone, deniReminder(c.name, shopName, c.balanceOwed));
             return (
               <li key={c.id} className="border-l-4 border-inventory rounded-r-xl bg-canvas/60 px-4 py-3">
                 <div className="flex items-start justify-between gap-3">

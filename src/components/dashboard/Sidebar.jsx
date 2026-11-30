@@ -14,14 +14,14 @@ import { Soon } from './ui';
 const NAV = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'pos', label: 'Point of Sale', icon: ScanBarcode },
-  { id: 'deni', label: 'Deni Ledger', icon: BookOpen },
+  { id: 'deni', label: 'Customers & Deni', icon: BookOpen },
   { id: 'inventory', label: 'Inventory & Stock', icon: Boxes },
   { id: 'expenses', label: 'Expenses & P&L', icon: Receipt },
   { id: 'reports', label: 'Reports & Tax', icon: FileBarChart },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
-const ENABLED = ['dashboard', 'pos', 'inventory'];
+const ENABLED = ['dashboard', 'pos', 'deni', 'inventory'];
 
 function Nav({ activeTab, onSelectTab, signOut, onNavigate }) {
   return (
