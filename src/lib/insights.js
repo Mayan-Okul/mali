@@ -1,5 +1,6 @@
-// Rule-based "AI insight" engine for the Mali demo.
+// Rule-based "AI insight" engine for the Mali dashboard. 
 // Each function returns a structured insight; App renders them as cards.
+import { unitCost, unitPrice } from './dashboardStats';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -45,9 +46,8 @@ export function getProfitTrend(sales, expenses, products, today) {
     return list.reduce(
       (acc, s) => {
         const p = productMap[s.productId];
-        if (!p) return acc;
-        acc.revenue += p.sellPrice * s.qty;
-        acc.cost += p.costPrice * s.qty;
+        acc.revenue += unitPrice(s, p) * s.qty;
+        acc.cost += unitCost(s, p) * s.qty;
         return acc;
       },
       { revenue: 0, cost: 0 }
@@ -119,8 +119,7 @@ export function getDailyRevenue(sales, products, today, days = 14) {
   sales.forEach(s => {
     const key = s.date.toISOString().slice(0, 10);
     if (buckets[key]) {
-      const p = productMap[s.productId];
-      if (p) buckets[key].revenue += p.sellPrice * s.qty;
+      buckets[key].revenue += unitPrice(s, productMap[s.productId]) * s.qty;
     }
   });
 
