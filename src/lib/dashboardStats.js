@@ -2,6 +2,9 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const HOURS = Array.from({ length: 15 }, (_, i) => i + 7);
 
+export const unitPrice = (sale, product) => sale.unitPrice ?? product?.sellPrice ?? 0;
+export const unitCost = (sale, product) => sale.unitCost ?? product?.costPrice ?? 0;
+
 export function formatKES(amount) {
   const n = Math.round(amount);
   return n < 0 ? `-KES ${Math.abs(n).toLocaleString()}` : `KES ${n.toLocaleString()}`;
@@ -25,9 +28,8 @@ function dayTotals(sales, products, date) {
     (acc, s) => {
       if (!isSameDay(s.date, date)) return acc;
       const p = pmap[s.productId];
-      if (!p) return acc;
-      acc.revenue += p.sellPrice * s.qty;
-      acc.cost += p.costPrice * s.qty;
+      acc.revenue += unitPrice(s, p) * s.qty;
+      acc.cost += unitCost(s, p) * s.qty;
       return acc;
     },
     { revenue: 0, cost: 0 }
@@ -78,10 +80,8 @@ export function getHourlySales(sales, products, day) {
   const buckets = HOURS.map(h => ({ hour: h, label: hourLabel(h), revenue: 0 }));
   sales.forEach(s => {
     if (!isSameDay(s.date, day)) return;
-    const p = pmap[s.productId];
-    if (!p) return;
     const bucket = buckets[s.date.getHours() - 7];
-    if (bucket) bucket.revenue += p.sellPrice * s.qty;
+    if (bucket) bucket.revenue += unitPrice(s, pmap[s.productId]) * s.qty;
   });
   return buckets;
 }
@@ -114,7 +114,7 @@ export function getRecentSales(sales, products, customers, now = new Date(), lim
         onDeni: !!s.customerId,
         time: relativeTime(s.date, now),
         qty: s.qty,
-        total: p.sellPrice * s.qty,
+        total: unitPrice(s, p) * s.qty,
       };
     })
     .filter(Boolean)
